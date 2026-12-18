@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <rect width="40" height="40" rx="9" fill="#0b0f19"/>
-  <path fill="none" stroke="#ffdf58" stroke-width="4.5" stroke-linejoin="round" d="M4 9h11l9 11-9 11H4M36 9H25l-9 11 9 11h11"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -47 234 234">
+  <title>Converg</title>
+  <rect x="-20" y="-47" width="234" height="234" rx="48" fill="#0b0f19"/>
+  <path fill="#ffdf58" d="M0 0H76L146 70 76 140H0V115H65L110 70 65 25H0ZM194 0V25H129L84 70 129 115H194V140H118L48 70 118 0Z"/>
 </svg>
