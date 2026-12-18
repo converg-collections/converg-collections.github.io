@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0f19">
+  <title>Converg · Verify network changes in Ansible</title>
+  <meta name="description" content="Check network changes against the Ansible tasks that ran. See a recorded Cisco IOS-XE example, install converg.verify, and add verification to your playbook.">
+  <link rel="canonical" href="https://converg-collections.github.io/">
+  <meta property="og:title" content="Converg · Verify network changes in Ansible">
+  <meta property="og:description" content="Compare the state your playbook requested with what the devices report. Get a PASS or FAIL and the evidence behind it.">
+  <meta property="og:image" content="https://converg-collections.github.io/assets/network.webp">
+  <meta property="og:url" content="https://converg-collections.github.io/">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#content">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" width="0" height="0">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2.5"/><path d="M15.5 5V4a1.5 1.5 0 0 0-1.5-1.5H5A2.5 2.5 0 0 0 2.5 5v9A1.5 1.5 0 0 0 4 15.5H5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.16c-3.22.7-3.9-1.37-3.9-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.73 0-1.27.46-2.3 1.2-3.11-.12-.29-.52-1.47.12-3.06 0 0 .98-.32 3.19 1.19a11.1 11.1 0 0 1 5.82 0c2.21-1.51 3.19-1.19 3.19-1.19.64 1.59.24 2.77.12 3.06.75.81 1.2 1.84 1.2 3.11 0 4.45-2.71 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.17c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+    <symbol id="router" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M5.5 7.5h.1m3.4 0h.1m-3.6 10h.1m3.4 0h.1m6.4 0h3m-3-10h3"/></symbol>
+    <symbol id="switcher" viewBox="0 0 24 24"><path d="m2 12 3-6h14l3 6v5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 17Zm0 0h20M6 15.2h.1m3 0h.1m3 0h.1m3 0H18"/></symbol>
+    <symbol id="cluster" viewBox="0 0 24 24"><path d="m4 7 8-4.5L20 7v10l-8 4.5L4 17Zm0 0 8 4.5L20 7m-8 4.5v10"/><path d="m8 4.8 8 4.4"/></symbol>
+    <symbol id="lab" viewBox="0 0 24 24"><path d="M8 3h8M10 3v6L4 18a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3l-6-9V3M7 14h10"/></symbol>
+    <symbol id="play-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m10 7.5 6.5 4.5-6.5 4.5Z"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2Zm0 0v15"/></symbol>
+    <symbol id="error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m9 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="pass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.8 12 3 3 5.6-6"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  </svg>
+
+  <header class="dark">
+    <div class="wrap mast">
+      <a class="brand" href="#top" aria-label="Converg home"><svg aria-hidden="true" viewBox="0 0 36 32"><path d="M1 5h12l9 11-9 11H1M35 5H23l-9 11 9 11h12"/></svg>converg</a>
+      <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav" hidden><svg aria-hidden="true" class="icon"><use href="#menu"/></svg><span>Menu</span></button>
+      <nav id="nav" aria-label="Main">
+        <a href="#example">Example</a>
+        <a href="#start">Quick start</a>
+        <a href="#guides">Guides</a>
+        <a href="#contribute">Contribute</a>
+      </nav>
+      <a class="github" href="https://github.com/converg-collections/converg.verify"><svg aria-hidden="true" class="icon"><use href="#github"/></svg>GitHub<svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="dark hero">
+      <div class="wrap">
+        <section class="intro" aria-labelledby="headline">
+          <div class="pitch">
+            <a class="version" href="https://github.com/converg-collections/converg.verify/releases/tag/v0.1.1"><strong>v0.1.1</strong> Available on GitHub <svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
+            <h1 id="headline">Verify network<br> changes in your<br> <span>Ansible playbook.</span></h1>
+            <p>Converg compares what your Ansible tasks requested with what the devices report. Each PASS or FAIL comes with evidence.</p>
+            <div class="actions">
+              <a class="primary" href="#start">Get started <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></a>
+              <button class="terminal" type="button" data-copy="install" aria-label="Copy install command" hidden><span aria-hidden="true">$</span><span>Copy install<span class="suffix"> command</span></span><svg aria-hidden="true" class="icon"><use href="#copy"/></svg></button>
+              <noscript><a class="text-link" href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/user/getting-started.md">Installation guide <svg aria-hidden="true" class="icon"><use href="#out"/></svg></a></noscript>
+            </div>
+          </div>
+          <img class="network" width="1254" height="1254" src="assets/network.webp" alt="" fetchpriority="high">
+        </section>
+        <ul class="platforms" aria-label="Platforms and documentation">
+          <li><a href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/user/coverage.md"><svg aria-hidden="true" class="icon"><use href="#router"/></svg>Cisco IOS-XE</a></li>
+          <li><a href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/user/supported-modules.md"><svg aria-hidden="true" class="icon"><use href="#switcher"/></svg>Arista EOS</a></li>
+          <li><a href="#openshift"><svg aria-hidden="true" class="icon"><use href="#cluster"/></svg>OpenShift</a></li>
+          <li><a href="#molecule"><svg aria-hidden="true" class="icon"><use href="#lab"/></svg>Molecule</a></li>
+          <li><a href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/user/coverage.md#live-proof" aria-label="Ansible Automation Platform (AAP)"><svg aria-hidden="true" class="icon"><use href="#play-icon"/></svg><span class="long">Ansible Automation Platform</span><span class="short">AAP</span></a></li>
+          <li><a href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/README.md"><svg aria-hidden="true" class="icon"><use href="#book"/></svg>Docs</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <section id="example" class="wrap split section" aria-labelledby="example-title">
+      <div class="story">
+        <h2 id="example-title">The session is up.<br>Is the setup right?</h2>
+        <p>A Border Gateway Protocol (BGP) session can be established even when the router uses the wrong local autonomous system (AS) number.</p>
+        <p>These two Cisco IOS-XE replays use the same router response. Change the playbook value to see what Converg checks.</p>
+        <a class="text-link" href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/tests/integration/test_installed_release.py#L64-L90">View the replay test <svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
+      </div>
+      <fieldset class="demo dark">
+        <legend class="sr">Compare two recorded Cisco IOS-XE checks</legend>
+        <input class="sr" type="radio" name="example" id="mismatch" checked>
+        <label for="mismatch">Wrong local AS</label>
+        <input class="sr" type="radio" name="example" id="match">
+        <label for="match">Matching local AS</label>
+        <div class="report" aria-live="polite" aria-atomic="true">
+          <dl>
+            <div><dt>BGP session</dt><dd>Established</dd></div>
+            <div><dt>Playbook requests</dt><dd><span class="bad">1</span><span class="good">1.10</span></dd></div>
+            <div><dt>Router reports</dt><dd>65546</dd></div>
+          </dl>
+          <div class="bad verdict">
+            <strong><svg aria-hidden="true" class="icon"><use href="#error"/></svg>FAIL</strong>
+            <span>2 of 3 checks passed</span>
+            <p>The router reports 65546. The playbook requested 1.</p>
+          </div>
+          <div class="good verdict">
+            <strong><svg aria-hidden="true" class="icon"><use href="#pass"/></svg>PASS</strong>
+            <span>3 of 3 checks passed</span>
+            <p>In dotted notation, 1.10 means 65546. The numbers match.</p>
+          </div>
+        </div>
+      </fieldset>
+    </section>
+
+    <section id="start" class="tint section" aria-labelledby="start-title">
+      <div class="wrap">
+        <h2 id="start-title">Check your first change.</h2>
+        <p class="lead">Start with a lab playbook that uses a <a href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/user/supported-modules.md">supported network module</a>. Converg reads the devices. Your existing tasks make the changes.</p>
+        <ol class="steps">
+          <li class="split">
+            <div class="step">
+              <h3>Install the collection</h3>
+              <p>Use the Git tag in the same environment that runs your playbook. Check the <a href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/user/compatibility.md">supported Ansible and vendor versions</a>.</p>
+            </div>
+            <div class="snippet">
+            <div class="filebar"><span>Terminal</span><button type="button" class="copy" data-copy="install" aria-label="Copy install command" hidden><svg aria-hidden="true" class="icon"><use href="#copy"/></svg><span>Copy</span></button></div>
+            <pre><code id="install">ansible-galaxy collection install git+https://github.com/converg-collections/converg.verify.git,v0.1.1</code></pre>
+          </div>
+          </li>
+          <li class="split">
+            <div class="step">
+              <h3>Enable task capture</h3>
+              <p>Add the capture callback to your Ansible configuration. It records which tasks ran and the settings they requested.</p>
+            </div>
+            <div class="snippet">
+            <div class="filebar"><span>ansible.cfg</span><button type="button" class="copy" data-copy="callback" aria-label="Copy callback configuration" hidden><svg aria-hidden="true" class="icon"><use href="#copy"/></svg><span>Copy</span></button></div>
+            <pre><code id="callback"><span class="head">[defaults]</span>
+<span class="key">callbacks_enabled</span> = converg.verify.capture</code></pre>
+          </div>
+          </li>
+          <li class="split">
+            <div class="step">
+              <h3>Verify after the last change</h3>
+              <p>Append this final play to the same playbook. Include <code>localhost</code> in the inventory and any host limit. By default, a failed check fails the play.</p>
+            </div>
+            <div class="snippet">
+            <div class="filebar"><span>playbook.yml</span><button type="button" class="copy" data-copy="play" aria-label="Copy verification play" hidden><svg aria-hidden="true" class="icon"><use href="#copy"/></svg><span>Copy</span></button></div>
+            <pre><code id="play">- <span class="key">name:</span> Verify the network change
+  <span class="key">hosts:</span> localhost
+  <span class="key">gather_facts:</span> <span class="head">false</span>
+  <span class="key">roles:</span>
+    - converg.verify.run</code></pre>
+          </div>
+          </li>
+        </ol>
+        <a class="text-link" href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/docsite/rst/guide_verify.rst">Read the full verification guide <svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
+      </div>
+    </section>
+
+    <section class="wrap split section guides" id="guides" aria-labelledby="guide-title">
+      <div>
+        <h2 id="guide-title">What does a<br>PASS cover?</h2>
+        <p>Each result lists the checks Converg could prove and the fields it left unchecked. The evidence file records what the devices reported.</p>
+        <p>To check for deletions, run <code>converg.verify.baseline</code> before the first change.</p>
+        <a class="text-link" href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/README.md">Browse all guides <svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
+      </div>
+      <div class="guide-list">
+        <a href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/user/coverage.md">Coverage and live test results<svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
+        <a href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/user/known-limits.md">Known limits<svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
+        <div id="openshift">
+          <a href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/docs/user/openshift-reader.md">OpenShift route checks<svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
+          <p>An OpenShift PASS covers the cluster only. The external router can still reject the route or install a different one. Verify receipt, installation and withdrawal on the router separately.</p>
+        </div>
+        <div id="molecule">
+          <a href="https://github.com/converg-collections/converg.verify/blob/v0.1.1/extensions/molecule/README.md">Molecule setup and recovery<svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
+          <p>Stop using the 0.1.0 examples and cleanup commands. They can delete existing configuration. Keep your old copy and its evidence. Copy the 0.1.1 <code>extensions</code> directory into a new, empty directory.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark closing" id="contribute" aria-labelledby="contribute-title">
+      <div class="wrap">
+        <div class="invite">
+          <div>
+            <h2 id="contribute-title">Contribute to Converg.</h2>
+            <p>Report a mismatch, add a test, or extend verification to a new field.</p>
+          </div>
+          <a class="primary" href="https://github.com/converg-collections/converg.verify/blob/main/CONTRIBUTING.md">Contribution guide <svg aria-hidden="true" class="icon"><use href="#out"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="dark">
+    <div class="wrap foot">
+      <a class="brand" href="#top" aria-label="Converg home"><svg aria-hidden="true" viewBox="0 0 36 32"><path d="M1 5h12l9 11-9 11H1M35 5H23l-9 11 9 11h12"/></svg>converg</a>
+      <a href="https://github.com/converg-collections/converg.verify/issues">Issues</a>
+      <a href="https://github.com/converg-collections/converg.verify/blob/main/SECURITY.md">Security</a>
+      <a href="https://github.com/converg-collections/converg.verify/blob/main/LICENSE">GPL v3 or later</a>
+      <a href="https://github.com/converg-collections/converg.verify/releases/tag/v0.1.1">Release notes</a>
+    </div>
+  </footer>
+  <div class="notice" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
